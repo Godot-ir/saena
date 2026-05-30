@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Saena — End-to-End Encryption for Bale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0a0c0f;
+  --surface:#111318;
+  --surface2:#181c23;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --gold:#c9a84c;
+  --gold2:#e8c97a;
+  --gold-dim:rgba(201,168,76,0.12);
+  --gold-glow:rgba(201,168,76,0.08);
+  --text:#f0f2f7;
+  --text2:#8a93a8;
+  --text3:#4a5268;
+  --blue:#3a7bd5;
+  --blue-dim:rgba(58,123,213,0.12);
+  --warn:#d4813a;
+  --warn-dim:rgba(212,129,58,0.1);
+  --success:#3aad7f;
+  --radius:14px;
+  --radius-sm:9px;
+  --mono:'DM Mono',monospace;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Syne',sans-serif;
+  font-size:15px;
+  line-height:1.7;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+body[dir="rtl"]{
+  font-family:'Vazirmatn',sans-serif;
+}
+
+/* ── noise overlay ── */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:.4;
+}
+
+/* ── gold lines bg ── */
+body::after{
+  content:'';
+  position:fixed;
+  top:-40%;
+  right:-20%;
+  width:700px;
+  height:700px;
+  background:radial-gradient(ellipse at center, rgba(201,168,76,0.04) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.container{
+  max-width:780px;
+  margin:0 auto;
+  padding:0 2rem;
+  position:relative;
+  z-index:1;
+}
+
+/* ── NAV ── */
+nav{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(10,12,15,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0;
+}
+
+.nav-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:56px;
+}
+
+.nav-logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.nav-logo-icon{
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  background:var(--gold-dim);
+  border:1px solid rgba(201,168,76,0.2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.nav-logo-icon svg{stroke:var(--gold)}
+
+.nav-name{
+  font-size:15px;
+  font-weight:700;
+  color:var(--text);
+  letter-spacing:.02em;
+}
+
+.nav-right{display:flex;align-items:center;gap:8px}
+
+.btn-lang{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid var(--border2);
+  background:transparent;
+  color:var(--text2);
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  font-family:inherit;
+  transition:all .2s ease;
+  letter-spacing:.02em;
+}
+
+.btn-lang:hover{
+  border-color:var(--gold);
+  color:var(--gold);
+  background:var(--gold-dim);
+}
+
+.btn-lang svg{flex-shrink:0}
+
+/* ── HERO ── */
+.hero{
+  padding:6rem 0 4rem;
+  position:relative;
+}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--gold);
+  background:var(--gold-dim);
+  border:1px solid rgba(201,168,76,0.2);
+  padding:5px 12px;
+  border-radius:999px;
+  margin-bottom:2rem;
+}
+
+.eyebrow::before{
+  content:'';
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--gold);
+  flex-shrink:0;
+}
+
+h1{
+  font-size:clamp(36px,6vw,58px);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.02em;
+  color:var(--text);
+  margin-bottom:1.5rem;
+}
+
+h1 .accent{
+  color:var(--gold);
+  position:relative;
+}
+
+.hero-body{
+  font-size:17px;
+  line-height:1.8;
+  color:var(--text2);
+  max-width:560px;
+  margin-bottom:2rem;
+}
+
+.status-pill{
+  display:inline-flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px 16px;
+  border-radius:var(--radius);
+  background:var(--warn-dim);
+  border:1px solid rgba(212,129,58,0.2);
+  font-size:13px;
+  line-height:1.6;
+  color:rgba(240,242,247,0.7);
+  max-width:560px;
+}
+
+.status-pill svg{color:var(--warn);flex-shrink:0;margin-top:2px}
+.status-pill strong{color:var(--warn);font-weight:600}
+
+/* ── SECTION ── */
+section{padding:3rem 0;border-top:1px solid var(--border)}
+
+h2{
+  font-size:22px;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:1.5rem;
+  letter-spacing:-.01em;
+}
+
+.section-tag{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--text3);
+  margin-bottom:.5rem;
+}
+
+/* ── FEATURES ── */
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:10px;
+}
+
+.feat{
+  padding:16px 18px;
+  border-radius:var(--radius);
+  background:var(--surface);
+  border:1px solid var(--border);
+  transition:border-color .2s;
+}
+
+.feat:hover{border-color:var(--border2)}
+
+.feat-icon{
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  background:var(--gold-dim);
+  border:1px solid rgba(201,168,76,0.15);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:12px;
+}
+
+.feat-icon svg{stroke:var(--gold)}
+
+.feat h3{
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:4px;
+  letter-spacing:.01em;
+}
+
+.feat p{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ── INSTALL ── */
+.install-steps{display:flex;flex-direction:column;gap:8px}
+
+.install-step{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  padding:16px 18px;
+  border-radius:var(--radius);
+  background:var(--surface);
+  border:1px solid var(--border);
+}
+
+.step-n{
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  background:var(--gold-dim);
+  border:1px solid rgba(201,168,76,0.2);
+  color:var(--gold);
+  font-size:12px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:1px;
+}
+
+.install-step h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.install-step p{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ── USAGE ── */
+.usage-steps{display:flex;flex-direction:column}
+
+.usage-step{
+  display:flex;
+  gap:20px;
+  padding:20px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.usage-step:last-child{border-bottom:none}
+
+.u-num{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:var(--blue-dim);
+  border:1px solid rgba(58,123,213,0.25);
+  color:var(--blue);
+  font-size:13px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:2px;
+}
+
+.usage-step h4{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
+.usage-step p{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* ── ARCH TABLE ── */
+.arch-wrap{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+
+.arch-table{width:100%;border-collapse:collapse}
+
+.arch-table th{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text3);
+  padding:12px 16px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  background:var(--surface2);
+}
+
+.arch-table td{
+  font-size:13px;
+  padding:13px 16px;
+  color:var(--text2);
+  border-bottom:1px solid var(--border);
+}
+
+.arch-table tr:last-child td{border-bottom:none}
+.arch-table td:first-child{color:var(--text);font-weight:500}
+
+/* ── NOTES ── */
+.notes{display:flex;flex-direction:column;gap:8px}
+
+.note{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:12px 16px;
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  border:1px solid var(--border);
+}
+
+.note svg{color:var(--warn);flex-shrink:0;margin-top:2px}
+.note span{font-size:13px;color:var(--text2);line-height:1.6}
+.note strong{color:var(--text);font-weight:600}
+
+/* ── ROADMAP ── */
+.roadmap{display:flex;flex-direction:column;gap:8px}
+
+.road-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 16px;
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  border:1px solid var(--border);
+}
+
+.road-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--text3);
+  border:2px solid var(--border2);
+  flex-shrink:0;
+}
+
+.road-item span{font-size:13px;color:var(--text2)}
+
+/* ── CODE ── */
+code{
+  font-family:var(--mono);
+  font-size:12px;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  padding:2px 7px;
+  border-radius:5px;
+  color:var(--gold2);
+}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid var(--border);
+  padding:2rem 0 3rem;
+  text-align:center;
+}
+
+footer p{font-size:12px;color:var(--text3)}
+footer strong{color:var(--text2);font-weight:500}
+
+/* ── FADE IN ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.hero>*{
+  animation:fadeUp .5s ease both;
+}
+
+.hero>*:nth-child(1){animation-delay:.05s}
+.hero>*:nth-child(2){animation-delay:.12s}
+.hero>*:nth-child(3){animation-delay:.2s}
+.hero>*:nth-child(4){animation-delay:.28s}
+
+/* ── RTL adjustments ── */
+[dir="rtl"] .arch-table th,
+[dir="rtl"] .arch-table td{text-align:right}
+[dir="rtl"] .eyebrow::before{order:-1}
+
+@media(max-width:600px){
+  .container{padding:0 1.25rem}
+  h1{font-size:34px}
+  .hero{padding:4rem 0 3rem}
+  .features-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <div class="nav-logo-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <span class="nav-name">Saena</span>
+      </div>
+      <div class="nav-right">
+        <button class="btn-lang" onclick="toggleLang()" id="lang-btn" aria-label="Switch language">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="lang-label">فارسی</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════ ENGLISH ═══════════ -->
+<div id="en">
+<div class="container">
+
+  <div class="hero">
+    <div class="eyebrow">Open-source browser extension</div>
+    <h1>For the ones who fell<br><span class="accent">so the truth could rise. </span></h1>
+    <p class="hero-body">Saena was built on a simple belief: the right to a private conversation is not a privilege — it is a right. A lightweight encryption layer sits invisibly on top of Bale Web, so nobody, not even Bale's own servers, can ever read what you say. The internet should be a safe place to talk.</p>
+    <div class="status-pill">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><strong>Current status:</strong> Saena currently works on <strong>web.bale.ai</strong> for <strong>one-on-one chats</strong> only. Support for other messengers and group conversations is planned for future releases.</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-tag">What it does</div>
+    <h2>Features</h2>
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+        <h3>RSA-2048 key pair</h3>
+        <p>Automatic generation of your public/private key pair on first run.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>AES-256-GCM encryption</h3>
+        <p>Authenticated encryption — messages are both private and tamper-proof.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+        <h3>Session key exchange</h3>
+        <p>Secure RSA-OAEP-wrapped session key protocol between both parties.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Passphrase protection</h3>
+        <p>Private key stored encrypted via PBKDF2 + AES-GCM — never exposed.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+        <h3>Light / dark theme</h3>
+        <p>Clean popup UI that adapts to your browser preference.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h3>No external app</h3>
+        <p>Everything lives in the browser extension — no servers, no accounts.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">Getting started</div>
+    <h2>Installation</h2>
+    <div class="install-steps">
+      <div class="install-step">
+        <div class="step-n">1</div>
+        <div>
+          <h4>Download the project</h4>
+          <p>Run <code>git clone https://github.com/Godot-ir/saena.git</code> or download the ZIP from the Releases page and extract it.</p>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="step-n">2</div>
+        <div>
+          <h4>Enable Developer Mode in Chrome</h4>
+          <p>Go to <code>chrome://extensions</code> and toggle <strong>Developer mode</strong> on in the top-right corner.</p>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="step-n">3</div>
+        <div>
+          <h4>Load the extension</h4>
+          <p>Click <strong>Load unpacked</strong>, select the <code>saena/</code> folder. The extension appears in your toolbar — you're ready.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">Step by step</div>
+    <h2>How to use</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1.5rem">Both parties must have the extension installed.</p>
+    <div class="usage-steps">
+      <div class="usage-step">
+        <div class="u-num">1</div>
+        <div>
+          <h4>Alice — share your public key</h4>
+          <p>Open the chat with Bob, click the extension icon, and press <strong>Send my public key</strong>. A <code>[BSEC-KEY]…</code> message appears in chat — send it to Bob.</p>
+        </div>
+      </div>
+      <div class="usage-step">
+        <div class="u-num">2</div>
+        <div>
+          <h4>Bob — generate and send the session key</h4>
+          <p>Paste the <code>[BSEC-KEY]…</code> message into the Step 2 field in the popup and press <strong>Generate & Send Session Key</strong>. A <code>[BSEC-SK]…</code> message appears — send it to Alice.</p>
+        </div>
+      </div>
+      <div class="usage-step">
+        <div class="u-num">3</div>
+        <div>
+          <h4>Alice — activate encryption</h4>
+          <p>Paste the <code>[BSEC-SK]…</code> message into Step 3 and press <strong>Extract Session Key</strong>. The lock icon turns active. From here, all messages are silently encrypted and decrypted.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">Under the hood</div>
+    <h2>Cryptographic architecture</h2>
+    <div class="arch-wrap">
+      <table class="arch-table">
+        <thead><tr><th>Layer</th><th>Algorithm</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Key exchange</td><td><code>RSA-OAEP 2048</code></td><td>Securely wrap and deliver the session key</td></tr>
+          <tr><td>Message encryption</td><td><code>AES-256-GCM</code></td><td>Confidentiality + integrity per message</td></tr>
+          <tr><td>Private key storage</td><td><code>PBKDF2 + AES-GCM</code></td><td>Password-based protection on device</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">Before you start</div>
+    <h2>Important notes</h2>
+    <div class="notes">
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>This extension only works on <strong>web.bale.ai</strong></span></div>
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Both parties must have the extension installed for encryption to work</span></div>
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Session keys are per-conversation — repeat the setup for each new secure session</span></div>
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Lost your private key? Use <strong>Clear All Keys</strong> to start fresh</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">What's next</div>
+    <h2>Roadmap</h2>
+    <div class="roadmap">
+      <div class="road-item"><div class="road-dot"></div><span>Support for other messaging platforms</span></div>
+      <div class="road-item"><div class="road-dot"></div><span>Group chat encryption</span></div>
+      <div class="road-item"><div class="road-dot"></div><span>Automatic peer identity verification</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>MIT License &nbsp;·&nbsp; <strong>Saena</strong> &nbsp;·&nbsp; Built for privacy and freedom of speech</p>
+  </footer>
+
+</div>
+</div>
+
+<!-- ═══════════ PERSIAN ═══════════ -->
+<div id="fa" style="display:none" dir="rtl">
+<div class="container">
+
+  <div class="hero">
+    <div class="eyebrow">افزونه متن‌باز مرورگر</div>
+    <h1>به یاد کسانی که افتادند<br> <span class="accent">تا حقیقت برخیزند</span></h1>
+    <p class="hero-body">Saena از یک باور ساده ساخته شد: حق داشتن مکالمه‌ای خصوصی یک امتیاز نیست — یک حق است. یک لایه رمزنگاری که نامرئی روی بله‌وب کار می‌کند، تا هیچ‌کس — حتی سرورهای بله — هیچ‌وقت نتواند بخواند چه می‌گویید. اینترنت باید جایی امن برای حرف زدن باشد.</p>
+    <div class="status-pill">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><strong>وضعیت فعلی:</strong> Saena در حال حاضر فقط روی <strong>web.bale.ai</strong> و برای <strong>چت‌های یک‌به‌یک</strong> کار می‌کند. پشتیبانی از پیام‌رسان‌های دیگر و گفتگوهای گروهی در نسخه‌های آینده اضافه خواهد شد.</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-tag">چه کاری انجام می‌دهد</div>
+    <h2>ویژگی‌ها</h2>
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+        <h3>جفت کلید RSA-2048</h3>
+        <p>تولید خودکار کلید عمومی و خصوصی در اولین اجرا.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>رمزنگاری AES-256-GCM</h3>
+        <p>رمزنگاری احراز هویت‌شده — پیام‌ها هم خصوصی‌اند هم غیرقابل دستکاری.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+        <h3>تبادل کلید session</h3>
+        <p>پروتکل RSA-OAEP برای انتقال امن کلید بین دو طرف.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>حفاظت با رمزعبور</h3>
+        <p>کلید خصوصی با PBKDF2 + AES-GCM رمزنگاری‌شده ذخیره می‌شود.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+        <h3>حالت روشن و تاریک</h3>
+        <p>رابط کاربری تمیز که با تنظیمات مرورگر تطبیق می‌یابد.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h3>بدون اپ جداگانه</h3>
+        <p>همه چیز داخل افزونه — بدون سرور، بدون حساب کاربری.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">شروع کار</div>
+    <h2>نصب</h2>
+    <div class="install-steps">
+      <div class="install-step">
+        <div class="step-n">۱</div>
+        <div>
+          <h4>دانلود پروژه</h4>
+          <p>دستور <code>git clone https://github.com/Godot-ir/saena.git</code> را اجرا کنید یا فایل ZIP را از صفحه Releases دانلود و استخراج کنید.</p>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="step-n">۲</div>
+        <div>
+          <h4>فعال‌سازی Developer Mode در Chrome</h4>
+          <p>به <code>chrome://extensions</code> بروید و گزینه <strong>Developer mode</strong> را از گوشه بالا-راست فعال کنید.</p>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="step-n">۳</div>
+        <div>
+          <h4>بارگذاری افزونه</h4>
+          <p>روی <strong>Load unpacked</strong> کلیک کنید، پوشه <code>saena/</code> را انتخاب کنید. افزونه در نوار ابزار ظاهر می‌شود.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">گام به گام</div>
+    <h2>نحوه استفاده</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1.5rem">هر دو طرف باید افزونه نصب‌شده داشته باشند.</p>
+    <div class="usage-steps">
+      <div class="usage-step">
+        <div class="u-num">۱</div>
+        <div>
+          <h4>Alice — ارسال کلید عمومی</h4>
+          <p>گفتگو با Bob را باز کنید، روی آیکون افزونه کلیک کنید و <strong>Send my public key</strong> را بزنید. یک پیام <code>[BSEC-KEY]…</code> در چت ظاهر می‌شود — آن را به Bob بفرستید.</p>
+        </div>
+      </div>
+      <div class="usage-step">
+        <div class="u-num">۲</div>
+        <div>
+          <h4>Bob — تولید و ارسال کلید Session</h4>
+          <p>پیام <code>[BSEC-KEY]…</code> را در فیلد Step 2 پنجره افزونه Paste کنید و <strong>Generate & Send Session Key</strong> را بزنید. یک پیام <code>[BSEC-SK]…</code> ظاهر می‌شود — آن را به Alice بفرستید.</p>
+        </div>
+      </div>
+      <div class="usage-step">
+        <div class="u-num">۳</div>
+        <div>
+          <h4>Alice — فعال‌سازی رمزنگاری</h4>
+          <p>پیام <code>[BSEC-SK]…</code> را در Step 3 Paste کنید و <strong>Extract Session Key</strong> را بزنید. آیکون قفل فعال می‌شود. از این لحظه همه پیام‌ها به‌صورت خودکار رمزنگاری و رمزگشایی می‌شوند.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">زیر پوست</div>
+    <h2>معماری رمزنگاری</h2>
+    <div class="arch-wrap">
+      <table class="arch-table">
+        <thead><tr><th>لایه</th><th>الگوریتم</th><th>هدف</th></tr></thead>
+        <tbody>
+          <tr><td>تبادل کلید</td><td><code>RSA-OAEP 2048</code></td><td>انتقال امن کلید session</td></tr>
+          <tr><td>رمزنگاری پیام</td><td><code>AES-256-GCM</code></td><td>محرمانگی + صحت پیام</td></tr>
+          <tr><td>ذخیره کلید خصوصی</td><td><code>PBKDF2 + AES-GCM</code></td><td>حفاظت با رمزعبور روی دستگاه</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">قبل از شروع</div>
+    <h2>نکات مهم</h2>
+    <div class="notes">
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>این افزونه فقط روی <strong>web.bale.ai</strong> کار می‌کند</span></div>
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>هر دو طرف باید افزونه داشته باشند تا رمزنگاری فعال شود</span></div>
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>کلید session برای هر مکالمه جداست — برای مکالمه امن جدید مراحل را تکرار کنید</span></div>
+      <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>کلید خصوصی را گم کردید؟ از گزینه <strong>Clear All Keys</strong> استفاده کنید</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-tag">چه چیزی در راه است</div>
+    <h2>برنامه‌های آینده</h2>
+    <div class="roadmap">
+      <div class="road-item"><div class="road-dot"></div><span>پشتیبانی از پیام‌رسان‌های دیگر</span></div>
+      <div class="road-item"><div class="road-dot"></div><span>رمزنگاری گفتگوهای گروهی</span></div>
+      <div class="road-item"><div class="road-dot"></div><span>تایید هویت خودکار طرف مقابل</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>مجوز MIT &nbsp;·&nbsp; <strong>Saena</strong> &nbsp;·&nbsp; ساخته‌شده برای حریم خصوصی و آزادی بیان</p>
+  </footer>
+
+</div>
+</div>
+
+<script>
+let lang='en';
+function toggleLang(){
+  lang=lang==='en'?'fa':'en';
+  document.getElementById('en').style.display=lang==='en'?'':'none';
+  document.getElementById('fa').style.display=lang==='fa'?'':'none';
+  document.getElementById('lang-label').textContent=lang==='en'?'فارسی':'English';
+  document.documentElement.setAttribute('lang',lang);
+  document.documentElement.setAttribute('dir',lang==='fa'?'rtl':'ltr');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

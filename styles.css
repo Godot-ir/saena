@@ -1,0 +1,436 @@
+/* ═══════════════════════════════════════════════════════════════
+   Saena — Modern Minimal Theme
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+    --gold:        #d1b02c;
+    --gold-light:  #e8c94a;
+    --gold-dark:   #b8940f;
+    --gold-glow:   rgba(209,176,44,0.15);
+
+    --blue:        #2f5f9e;
+    --blue-light:  #4b7bc0;
+
+    --bg:          #0d1117;
+    --surface:     #151b23;
+    --surface-alt: #1b2430;
+
+    --text:        #f3f6fb;
+    --text-soft:   #94a3b8;
+
+    --border:      rgba(255,255,255,0.06);
+    --border-gold: rgba(209,176,44,0.25);
+
+    --success:     #31c48d;
+    --danger:      #ff6b6b;
+
+    --shadow:      0 10px 30px rgba(0,0,0,0.35);
+    --shadow-gold: 0 0 18px rgba(209,176,44,0.18);
+
+    --radius:      16px;
+    --radius-sm:   12px;
+}
+
+[data-theme="light"] {
+    --gold:        #d1b02c;
+    --gold-light:  #e8c94a;
+    --gold-dark:   #b8940f;
+    --gold-glow:   rgba(209,176,44,0.10);
+
+    --blue:        #244a7a;
+    --blue-light:  #3566a7;
+
+    --bg:          #eef2f8;
+    --surface:     #ffffff;
+    --surface-alt: #f6f8fc;
+
+    --text:        #101826;
+    --text-soft:   #5f6b7a;
+
+    --border:      rgba(36,74,122,0.12);
+    --border-gold: rgba(209,176,44,0.30);
+
+    --success:     #0f9f6e;
+    --danger:      #e5484d;
+
+    --shadow:      0 6px 24px rgba(26,44,74,0.08);
+    --shadow-gold: 0 0 14px rgba(209,176,44,0.12);
+}
+
+/* ───────────────── GLOBAL TRANSITIONS ───────────────── */
+
+#bsec-passphrase-overlay,
+#bsec-panel,
+.bsec-modal,
+.bsec-toast,
+.bsec-input,
+.bsec-btn-primary,
+.bsec-btn-secondary,
+.bsec-textarea {
+    transition:
+        background-color .25s ease,
+        color .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease,
+        opacity .2s ease,
+        transform .2s ease;
+}
+
+/* ───────────────── ENCRYPTED MESSAGE ───────────────── */
+
+.bsec-message {
+    background:    rgba(49,196,141,0.08) !important;
+    border-left:   3px solid var(--success) !important;
+    border-radius: 10px;
+    padding-left:  10px !important;
+}
+
+.bsec-cant-decrypt  { color: var(--text-soft); font-style: italic; font-size: .85em; }
+.bsec-key-notice    { color: var(--success);   font-style: italic; font-size: .85em; }
+.bsec-sent-encrypted{ color: var(--gold);      font-style: italic; font-size: .85em; }
+
+/* ───────────────── PASSPHRASE OVERLAY ───────────────── */
+
+#bsec-passphrase-overlay {
+    position:        fixed;
+    inset:           0;
+    background:      rgba(0,0,0,0.78);
+    backdrop-filter: blur(8px);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    z-index:         999999;
+    font-family:     Inter, system-ui, sans-serif;
+    direction:       ltr;
+}
+
+/* ───────────────── MODAL ───────────────── */
+
+.bsec-modal {
+    width:         92%;
+    max-width:     380px;
+    background:    var(--surface);
+    border:        1px solid var(--border-gold);
+    border-radius: 22px;
+    overflow:      hidden;
+    text-align:    center;
+    color:         var(--text);
+    box-shadow:    var(--shadow), var(--shadow-gold);
+}
+
+/* Header band — matches panel gradient */
+.bsec-modal-header {
+    background:      linear-gradient(135deg, #163457, #244a7a);
+    padding:         28px 28px 22px;
+    display:         flex;
+    flex-direction:  column;
+    align-items:     center;
+    gap:             10px;
+    border-bottom:   1px solid rgba(255,255,255,0.07);
+}
+
+.bsec-modal-icon {
+    width:           52px;
+    height:          52px;
+    border-radius:   16px;
+    background:      rgba(255,255,255,0.08);
+    border:          1px solid rgba(255,255,255,0.10);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+}
+
+.bsec-modal-title {
+    font-size:      1.1rem;
+    font-weight:    700;
+    color:          #fff;
+    letter-spacing: -.01em;
+    margin:         0;
+}
+
+.bsec-modal-desc {
+    color:         rgba(255,255,255,0.55);
+    line-height:   1.6;
+    font-size:     .85rem;
+    margin:        0;
+}
+
+/* Body — inputs and buttons */
+.bsec-modal-body {
+    padding: 22px 24px 24px;
+}
+
+/* ───────────────── INPUT ───────────────── */
+
+.bsec-input {
+    width:         100%;
+    padding:       13px 16px;
+    border-radius: 14px;
+    border:        1px solid var(--border);
+    background:    var(--surface-alt);
+    color:         var(--text);
+    font-size:     .95rem;
+    outline:       none;
+    margin-bottom: 12px;
+    direction:     ltr;
+    text-align:    left;
+    letter-spacing: .01em;
+}
+
+.bsec-input::placeholder { color: var(--text-soft); opacity: .6; }
+
+.bsec-input:focus {
+    border-color: var(--border-gold);
+    box-shadow:   var(--shadow-gold);
+    background:   var(--surface);
+}
+
+.bsec-error {
+    color:      var(--danger);
+    font-size:  .82rem;
+    margin:     -4px 0 12px;
+    text-align: left;
+}
+
+/* ───────────────── PRIMARY BUTTON (gold) ───────────────── */
+
+.bsec-btn-primary {
+    width:           100%;
+    border:          none;
+    border-radius:   14px;
+    padding:         13px 18px;
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    gap:             8px;
+    cursor:          pointer;
+    background:      var(--gold);
+    color:           #1a1400;
+    font-size:       .93rem;
+    font-weight:     700;
+    letter-spacing:  .01em;
+    box-shadow:      0 2px 12px rgba(209,176,44,0.25);
+}
+
+.bsec-btn-primary:hover {
+    background:  var(--gold-light);
+    box-shadow:  0 4px 18px rgba(209,176,44,0.35);
+}
+
+.bsec-btn-primary:active { transform: scale(.985); }
+
+/* ───────────────── SECONDARY BUTTON ───────────────── */
+
+.bsec-btn-secondary {
+    width:           100%;
+    margin-top:      10px;
+    border-radius:   14px;
+    padding:         11px 16px;
+    background:      transparent;
+    color:           var(--danger);
+    border:          1px solid rgba(255,107,107,.18);
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    gap:             8px;
+    cursor:          pointer;
+    font-size:       .85rem;
+    font-weight:     600;
+}
+
+.bsec-btn-secondary:hover { background: rgba(255,107,107,.08); }
+
+/* ───────────────── RESET BUTTON ───────────────── */
+
+.bsec-btn-reset {
+    width:         100%;
+    margin-top:    10px;
+    padding:       6px;
+    border:        none;
+    background:    transparent;
+    color:         var(--danger);
+    font-size:     .82rem;
+    cursor:        pointer;
+    border-radius: 8px;
+}
+
+.bsec-btn-reset:hover { background: rgba(255,107,107,.08); }
+
+/* ───────────────── ICON BUTTON ───────────────── */
+
+.bsec-icon-btn {
+    width:           28px;
+    height:          28px;
+    border:          none;
+    border-radius:   8px;
+    background:      transparent;
+    color:           var(--text-soft);
+    cursor:          pointer;
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+}
+
+.bsec-icon-btn:hover {
+    background: rgba(255,255,255,.06);
+    color:      var(--gold);
+}
+
+/* ───────────────── FLOATING PANEL ───────────────── */
+
+#bsec-panel {
+    position:        fixed;
+    top:             14px;
+    right:           14px;
+    z-index:         99998;
+    min-width:       230px;
+    max-width:       270px;
+    overflow:        hidden;
+    background:      var(--surface);
+    border:          1px solid var(--border);
+    border-radius:   18px;
+    box-shadow:      var(--shadow);
+    color:           var(--text);
+    font-family:     Inter, system-ui, sans-serif;
+    font-size:       .82rem;
+    user-select:     none;
+    backdrop-filter: blur(14px);
+}
+
+.bsec-panel-header {
+    display:     flex;
+    align-items: center;
+    gap:         8px;
+    padding:     12px 14px;
+    background:  linear-gradient(135deg, #163457, #244a7a);
+    border-bottom: 1px solid var(--border);
+}
+
+.bsec-panel-logo  { font-size: 1rem; }
+.bsec-panel-title { flex: 1; color: #fff; font-size: .88rem; font-weight: 700; }
+
+.bsec-panel-body  { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+.bsec-panel-row   { display: flex; align-items: center; gap: 8px; }
+
+.bsec-label       { color: var(--text-soft); flex-shrink: 0; }
+
+.bsec-fp {
+    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: monospace; font-size: .78rem; color: var(--success);
+}
+
+.bsec-recipient {
+    flex: 1; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; color: var(--text);
+}
+
+.bsec-lock-icon   { font-size: 1rem; flex-shrink: 0; }
+.bsec-panel-actions { margin-top: 4px; }
+
+.bsec-panel-hint {
+    margin-top:  6px;
+    text-align:  center;
+    line-height: 1.6;
+    font-size:   .74rem;
+    color:       var(--text-soft);
+}
+
+.bsec-panel-hint code {
+    background:    rgba(255,255,255,.06);
+    border-radius: 6px;
+    padding:       2px 6px;
+    color:         var(--blue-light);
+    font-size:     .75rem;
+}
+
+/* ───────────────── TEXTAREA ───────────────── */
+
+.bsec-textarea {
+    width:         100%;
+    min-height:    58px;
+    max-height:    120px;
+    resize:        vertical;
+    padding:       10px 12px;
+    border-radius: 14px;
+    border:        1px solid var(--border);
+    background:    var(--surface-alt);
+    color:         var(--text);
+    font-size:     11px;
+    line-height:   1.5;
+    font-family:   monospace;
+    outline:       none;
+    margin-top:    4px;
+}
+
+.bsec-textarea:focus {
+    border-color: var(--border-gold);
+    box-shadow:   var(--shadow-gold);
+}
+
+.bsec-textarea::placeholder { color: var(--text-soft); opacity: .5; }
+
+/* ───────────────── TOAST ───────────────── */
+
+.bsec-toast {
+    position:       fixed;
+    left:           50%;
+    bottom:         90px;
+    transform:      translateX(-50%) translateY(14px);
+    background:     var(--surface);
+    color:          var(--text);
+    border:         1px solid var(--border-gold);
+    border-radius:  999px;
+    padding:        10px 18px;
+    font-size:      .84rem;
+    font-family:    Inter, system-ui, sans-serif;
+    white-space:    nowrap;
+    z-index:        999997;
+    opacity:        0;
+    pointer-events: none;
+    box-shadow:     var(--shadow), var(--shadow-gold);
+}
+
+.bsec-toast-visible {
+    opacity:   1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ───────────────── FORGOT PASSPHRASE ───────────────── */
+
+.bsec-forgot-wrap {
+    margin-top:  16px;
+    padding-top: 14px;
+    border-top:  1px solid var(--border);
+}
+
+.bsec-btn-forgot {
+    width:           100%;
+    padding:         10px 14px;
+    border-radius:   12px;
+    border:          1px solid rgba(255,107,107,.15);
+    background:      transparent;
+    color:           var(--text-soft);
+    font-size:       .82rem;
+    font-weight:     500;
+    cursor:          pointer;
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    gap:             7px;
+    transition:      background .2s, color .2s, border-color .2s;
+}
+
+.bsec-btn-forgot:hover {
+    background:    rgba(255,107,107,.08);
+    border-color:  rgba(255,107,107,.35);
+    color:         var(--danger);
+}
+
+.bsec-btn-forgot svg {
+    flex-shrink: 0;
+    opacity:     .7;
+}
+
+.bsec-btn-forgot:hover svg {
+    opacity: 1;
+}

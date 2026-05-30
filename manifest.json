@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Saena",
+  "version": "1.0.0",
+  "description": "End-to-end encryption overlay for messaging",
+  "permissions": [
+    "storage",
+    "clipboardWrite",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://web.bale.ai/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Saena",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.bale.ai/*"
+      ],
+      "js": [
+        "crypto.js",
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
